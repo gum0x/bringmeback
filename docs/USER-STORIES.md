@@ -98,6 +98,7 @@ Not covered yet:
 | C5 Checked off on one, new task on top on the other | Only the new task runs | covered: `sync_conflicts_test › one device checks it off, the other writes a new task on top…` |
 | C6 Pomodoro on a task | Picks up where it was on the other device | covered: `focus_resume_test › syncs with the task to another device` |
 | C7 A device writes fields of the wrong type | Read as defaults, nothing breaks | covered: `doc_sync_test › fields of the wrong type, which only a bad device could write, read as defaults` |
+| C8 Task description edited on another device while this one is in focus | The focus view shows the new description at once; cleared, it disappears | covered: `focus_page_test › shows the task description under its name, and keeps it current` |
 
 Not covered yet:
 - The current task isn't running after a merge (one device paused, the other started a task below):
