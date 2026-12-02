@@ -81,6 +81,98 @@ void main() {
     });
   });
 
+  testWidgets(
+      'shows the task description under its name, and keeps it current',
+      (tester) async {
+    await tester.runAsync(() async {
+      tasks = TasksBloc();
+      await tasks.document;
+    });
+    pomodoro = PomodoroCubit(now: () => now, startTicking: false);
+    await addTasks(tester, ['Write docs', 'Review PR']);
+    tasks.add(EditTaskEvent(
+        id: const ValueKey('Write docs'),
+        name: 'Write docs',
+        timerLengthSeconds: 20 * 60,
+        notes: 'Intro\nInstall steps\nFAQ'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+    // Phone width: the description sits between the name and the clock.
+    tester.view.physicalSize = const Size(400, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpFocus(tester, 'Write docs');
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+
+    final description = find.byKey(const Key('focusTaskDescription'));
+    expect(description, findsOneWidget);
+    expect(find.text('Intro\nInstall steps\nFAQ'), findsOneWidget);
+    expect(tester.getTopLeft(description).dy,
+        greaterThan(tester.getTopLeft(find.byKey(const Key('focusTaskName'))).dy));
+    expect(tester.getTopLeft(description).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('pomodoroClock'))).dy));
+
+    // Edited on another device, or in the list, while focusing: the view follows.
+    tasks.add(EditTaskEvent(
+        id: const ValueKey('Write docs'),
+        name: 'Write docs',
+        timerLengthSeconds: 20 * 60,
+        notes: 'Only the intro'));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(find.text('Only the intro'), findsOneWidget);
+
+    // Cleared: nothing is left in its place.
+    tasks.add(EditTaskEvent(
+        id: const ValueKey('Write docs'),
+        name: 'Write docs',
+        timerLengthSeconds: 20 * 60,
+        notes: ''));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(description, findsNothing);
+
+    await tester.runAsync(() async {
+      await pomodoro.close();
+      await tasks.close();
+    });
+  });
+
+  testWidgets('a long description scrolls and keeps the controls on screen',
+      (tester) async {
+    await tester.runAsync(() async {
+      tasks = TasksBloc();
+      await tasks.document;
+    });
+    pomodoro = PomodoroCubit(now: () => now, startTicking: false);
+    await addTasks(tester, ['Write docs']);
+    tasks.add(EditTaskEvent(
+        id: const ValueKey('Write docs'),
+        name: 'Write docs',
+        timerLengthSeconds: 20 * 60,
+        notes: [for (var i = 1; i <= 60; i++) 'Step $i'].join('\n')));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+
+    // Desktop: the clock panel is centred, not in a list, so it must not overflow.
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpFocus(tester, 'Write docs');
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byKey(const Key('focusTaskDescription'))).height,
+        greaterThan(180));
+    expect(find.text('Mark task done').hitTestable(), findsOneWidget);
+
+    await tester.runAsync(() async {
+      await pomodoro.close();
+      await tasks.close();
+    });
+  });
+
   testWidgets('up next leaves out tasks already done', (tester) async {
     await tester.runAsync(() async {
       tasks = TasksBloc();
