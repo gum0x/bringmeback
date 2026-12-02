@@ -138,6 +138,27 @@ Not covered yet:
 - No automated test: Web Locks don't exist under `flutter test`. A gap: an integration test in
   `integration_test/` with two browser tabs would cover W1.1 and W1.2.
 
+## G · Goals split into steps
+
+**G1. I write a goal as a task and split it into steps in its details**, with checklist items
+(`- [ ] step`) and links, then check the steps off as I go. (Asked for 2026-12-02: tasks become
+goals, with smaller tasks inside each goal's description.)
+
+| Case | Expected | Status |
+| --- | --- | --- |
+| G1.1 I write steps and a link in the details | Steps show as checkboxes, the link as its label; checking a step changes the details, not the task | covered: `note_test › details show checklist items to check off, and links` |
+| G1.2 A goal waiting its turn | Shows its first three lines and "+N more · X of Y steps done"; the current or selected one shows them all | covered: `note_test › a task waiting its turn shows its first steps and how many are done` |
+| G1.3 I check a step off on my phone | The desktop shows it checked after they sync | covered: `task_document_test › G1.3 a step checked off on one device reaches the other` |
+| G1.4 I check off different steps on two devices while apart | Both end up the same, but the details are one field, so only the later device's check-offs stay | known limit: `task_document_test › G1.4 steps checked off on two devices while apart…` |
+| G1.5 A device on an older version | Shows the details as plain text (`- [ ] step`), and can edit them as text | known limit: the format is plain Markdown, by design |
+| G1.6 Details written before this change | Read as plain text, as before | covered: `rich_details_test › plain text from before rich details reads as it was written` |
+| G1.7 Writing steps | Checklist item turns the line into a step; Enter continues the list, Enter on an empty step ends it | covered: `rich_details_test › writing details` group |
+
+Not covered yet:
+- G1.4 could keep both check-offs if each step were its own field (or the details a CRDT text). A
+  gap, worth it if steps are often checked off on two devices while apart.
+- Opening a link on a real phone (Android, iOS) is not checked; only the web build was tried.
+
 ## S · Security and privacy
 
 | Case | Expected | Status |
@@ -146,3 +167,4 @@ Not covered yet:
 | S2 Sealed payloads | Open only with the same key and context | covered: `pairing_test › sealed payloads open only with the same key and context` |
 | S3 Replays older than 2 minutes | Dropped | covered: `signalling_test › ignores other groups, junk, duplicates and old messages` |
 | S4 Oversized relay messages | Dropped before parsing | covered: same test (64 KiB limit in `Signalling`) |
+| S5 A paired device writes a `javascript:`, `file:` or other link into task details | Shown as text, never opened; only http, https and mailto links open | covered: `rich_details_test › only web and mail links open; anything else stays text` |

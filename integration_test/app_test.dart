@@ -260,7 +260,9 @@ void main() {
         find.widgetWithText(TextField, 'Details'), 'First line\nSecond line');
     await fillTaskDialog(tester, 'Long one', save: 'Save');
     expect(nameOf(tester, 0), 'Long one');
-    expect(inTask(0, find.text('First line\nSecond line')), findsOneWidget);
+    // Each line of the details is its own line of rich text.
+    expect(inTask(0, find.text('First line', findRichText: true)), findsOneWidget);
+    expect(inTask(0, find.text('Second line', findRichText: true)), findsOneWidget);
     expect(seconds(countdown(tester, 0)), inInclusiveRange(45 * 60 - 3, 45 * 60));
   });
 

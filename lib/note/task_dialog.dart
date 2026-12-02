@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// What the task dialog returns: the name and the countdown length.
+import 'rich_details.dart';
+
+/// What the task dialog returns: the name, the details and the countdown length.
 typedef TaskDetails = ({String name, String notes, int timerLengthSeconds});
 
 /// Countdown lengths offered with one tap, in minutes.
 const _presetMinutes = [10, 20, 25, 45];
 
-/// Asks for a task's name and countdown length, to write a new task or edit one. Returns null when
+/// Asks for a task's name, details and countdown length, to write a new task or edit one. Returns null when
 /// cancelled.
 Future<TaskDetails?> showTaskDialog(BuildContext context,
     {String name = '',
@@ -109,18 +111,35 @@ class _TaskDialogState extends State<_TaskDialog> {
             TextField(
               controller: _notes,
               minLines: 3,
-              maxLines: 8,
+              maxLines: 12,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
               textCapitalization: TextCapitalization.sentences,
+              inputFormatters: [ListContinuationFormatter()],
               decoration: const InputDecoration(
                 labelText: 'Details',
-                hintText: 'Notes, links, steps… (optional)',
+                hintText: 'Notes, links, steps… (optional)\n- [ ] a step to check off',
                 alignLabelWithHint: true,
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 20),
+            // Checklist items and links are written as a little Markdown; these write it for you.
+            Wrap(
+              spacing: 4,
+              children: [
+                TextButton.icon(
+                  onPressed: () => toggleChecklistLine(_notes),
+                  icon: const Icon(Icons.checklist, size: 18),
+                  label: const Text('Checklist item'),
+                ),
+                TextButton.icon(
+                  onPressed: () => insertLink(_notes),
+                  icon: const Icon(Icons.link, size: 18),
+                  label: const Text('Link'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Text('Countdown', style: Theme.of(context).textTheme.labelLarge),
             const SizedBox(height: 8),
             Wrap(
