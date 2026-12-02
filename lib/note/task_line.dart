@@ -7,6 +7,7 @@ import '../focus/focus_page.dart';
 import '../sync/sync_status.dart';
 import '../timer.dart';
 import 'paper.dart';
+import 'rich_details.dart';
 import 'task_dialog.dart';
 
 /// Asks for a new task in the dialog and writes it at [index]; on top as an interruption when
@@ -338,6 +339,19 @@ class _TaskLineState extends State<TaskLine> {
       ),
     );
 
+    // The task being worked on, or the one selected, shows all its details; the others the first
+    // few lines and how many steps are done.
+    final notes = task.notes.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: RichDetails(
+              task.notes,
+              maxLines: task.inFocus || widget.current ? null : 3,
+              onChanged: (notes) => _bloc.add(SetTaskNotesEvent(id: task.id, notes: notes)),
+            ),
+          );
+
     final details = <Widget>[
       StrikeText(
         task.name.isEmpty ? 'Untitled task' : task.name,
@@ -348,16 +362,7 @@ class _TaskLineState extends State<TaskLine> {
           fontStyle: task.name.isEmpty ? FontStyle.italic : null,
         ),
       ),
-      if (task.notes.isNotEmpty)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Text(
-            task.notes,
-            maxLines: task.inFocus ? 6 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium?.copyWith(color: colors.faded),
-          ),
-        ),
+      if (notes != null) notes,
       if (widget.current)
         Padding(
           padding: const EdgeInsets.only(top: 2),
@@ -420,19 +425,30 @@ class _TaskLineState extends State<TaskLine> {
           checkbox,
           const SizedBox(width: 2),
           Expanded(
-            // Tapping the text selects the task, double tapping edits it. The checkbox and the drag
-            // handle stay outside, so a double tap never holds back a check off.
+            // Tapping the text selects the task, double tapping its name or times edits it. The
+            // checkbox, the drag handle and the details (with their own checklist and links) stay
+            // out of the double tap, so it never holds back a check off.
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               excludeFromSemantics: true,
               onTap: _select,
-              onDoubleTap: () => editTask(context, widget.index),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: details,
+                  children: [
+                    for (final part in details)
+                      identical(part, notes)
+                          ? part
+                          : GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              excludeFromSemantics: true,
+                              onTap: _select,
+                              onDoubleTap: () => editTask(context, widget.index),
+                              child: part,
+                            ),
+                  ],
                 ),
               ),
             ),

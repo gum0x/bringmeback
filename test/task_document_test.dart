@@ -1,4 +1,5 @@
 import 'package:bringmeback/bloc/task_document.dart';
+import 'package:bringmeback/note/rich_details.dart';
 import 'package:crdt_lf/crdt_lf.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -135,6 +136,29 @@ void main() {
       expect(d.task('a').running, isFalse);
       expect(d.task('b').name, 'call bank');
     }
+  });
+
+  test('G1.3 a step checked off on one device reaches the other', () {
+    final desktop = newDoc()
+      ..insert(0, 'g', name: 'Launch', notes: '- [ ] Domain\n- [ ] Copy');
+    final phone = newDoc();
+    exchange(desktop, phone);
+    phone.setNotes('g', setChecked(phone.task('g').notes, 0, true));
+    exchange(desktop, phone);
+    expect(desktop.task('g').notes, '- [x] Domain\n- [ ] Copy');
+  });
+
+  test('G1.4 steps checked off on two devices while apart: the later write wins on both', () {
+    final desktop = newDoc()
+      ..insert(0, 'g', name: 'Launch', notes: '- [ ] Domain\n- [ ] Copy');
+    final phone = newDoc();
+    exchange(desktop, phone);
+    desktop.setNotes('g', setChecked(desktop.task('g').notes, 0, true));
+    phone.setNotes('g', setChecked(phone.task('g').notes, 1, true));
+    exchange(desktop, phone);
+    // The details are one text field: both devices agree, but only one of the two check-offs stays.
+    expect(desktop.task('g').notes, phone.task('g').notes);
+    expect(checklistProgress(desktop.task('g').notes), (checked: 1, total: 2));
   });
 
   test('a device that missed the tear-off keeps working on the old note, and nothing is lost', () {
