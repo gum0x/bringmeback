@@ -8,11 +8,11 @@ environment:
 
 dependencies:
   audioplayers: ^6.8.1
-  crdt_lf: 5.3.0
+  crdt_lf: 5.5.0
   cryptography: 2.9.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.1
+  flutter_bloc: ^9.1.2
   # Symbolon's Dart package, pinned to a release. tool/build_symbolon.sh web downloads the same
   # release's web binding.
   symbolon_flutter:
@@ -24,7 +24,7 @@ dependencies:
   shared_preferences: ^2.5.6
   # Pinned: libwebrtc parses packets from anyone before the Noise handshake, so updates are
   # deliberate and kept current.
-  flutter_webrtc: 1.6.3
+  flutter_webrtc: 1.7.0
   web: ^1.1.1
   web_socket_channel: ^3.0.3
 
