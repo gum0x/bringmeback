@@ -41,8 +41,8 @@ Future<void> openFocus(BuildContext context, String taskId,
   ));
 }
 
-/// Pomodoro focus on one task: a big clock, the task's name, and the rest of the list as a quiet
-/// reminder of what comes next.
+/// Pomodoro focus on one task: a big clock, the task's name and description, and the rest of the
+/// list as a quiet reminder of what comes next.
 ///
 /// Focusing on a task makes it the current one (it moves to the top). Its own timer runs while a
 /// focus session runs, and pauses, logging a break, during Pomodoro breaks or when the clock is
@@ -277,6 +277,7 @@ class _FocusPageState extends State<FocusPage> {
                 return LayoutBuilder(builder: (context, constraints) {
                   final clock = _ClockPanel(
                     taskName: task.name,
+                    description: task.notes,
                     onDone: _markDone,
                     onEditLengths: _editSettings,
                   );
@@ -305,14 +306,18 @@ class _FocusPageState extends State<FocusPage> {
   }
 }
 
-/// The phase, the clock with its progress ring, and the controls.
+/// The phase, the task, the clock with its progress ring, and the controls.
 class _ClockPanel extends StatelessWidget {
   final String taskName;
+
+  /// The task's description, shown under its name; empty shows nothing.
+  final String description;
   final VoidCallback onDone;
   final VoidCallback onEditLengths;
 
   const _ClockPanel(
       {required this.taskName,
+      this.description = '',
       required this.onDone,
       required this.onEditLengths});
 
@@ -359,6 +364,10 @@ class _ClockPanel extends StatelessWidget {
                   fontStyle: taskName.isEmpty ? FontStyle.italic : null,
                 ),
               ),
+              if (description.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                _Description(text: description.trim()),
+              ],
               const SizedBox(height: 24),
               SizedBox(
                 width: 240,
@@ -441,6 +450,43 @@ class _ClockPanel extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The task's description under its name, so what the focus is for stays in sight. Long ones
+/// scroll in a box of their own, so the clock and its controls never move off screen.
+class _Description extends StatelessWidget {
+  final String text;
+
+  const _Description({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 480, maxHeight: 180),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Scrollbar(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: SelectableText(
+                text,
+                key: const Key('focusTaskDescription'),
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
