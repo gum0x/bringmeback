@@ -11,6 +11,12 @@ The app is laid out in portrait, like a phone, and keeps that shape in a wide de
   tabs on the top and bottom edges of a task. They show when you point at a task, or after you tap it
   to select it. A dialog asks for the name, optional **Details** (longer text over several lines) and
   the countdown length; Enter in the name saves.
+- **Split a goal into steps** in its details. **Checklist item** under the details turns the line
+  into a step (`- [ ] Buy the domain`); Enter after a step starts the next one, and Enter on an empty
+  step ends the list. **Link** writes `[label](https://…)`, and plain `https://…` addresses are links
+  too. On the note, check steps off right on the task, and tap a link to open it in your browser. The
+  current or selected task shows all its details; the others show the first three lines and how many
+  steps are done. Checking every step off does not check off the task: you do that.
 - **New task** (at the end of the bottom bar, or Alt+N) writes a task on top, as an interruption: it
   takes the timer, and the task you were on waits one line below.
 - **Every task shows its time**: the one waiting shows how long it is expected to take, or the time

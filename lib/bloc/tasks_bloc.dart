@@ -300,6 +300,14 @@ class EditTaskEvent extends TasksEvent {
       {required this.id, required this.name, required this.timerLengthSeconds, this.notes});
 }
 
+/// Sets a task's details, as when a checklist item in them is checked off.
+class SetTaskNotesEvent extends TasksEvent {
+  final ValueKey<String> id;
+  final String notes;
+
+  SetTaskNotesEvent({required this.id, required this.notes});
+}
+
 /// Tears off the current note and starts an empty one. Its unfinished tasks wait to be written again
 /// or let go.
 class TearOffNoteEvent extends TasksEvent {}
@@ -538,6 +546,9 @@ class TasksBloc extends Bloc<TasksEvent, TasksState> {
         notes: e.notes));
     on<SetDoneEvent>((e, emit) => _setDone(emit, e.index, e.done));
     on<EditTaskEvent>(_onEditTask);
+    on<SetTaskNotesEvent>((e, emit) => _edit(emit, (doc) {
+          if (doc.task(e.id.value).notes != e.notes) doc.setNotes(e.id.value, e.notes);
+        }));
     on<TearOffNoteEvent>(_onTearOff);
     on<CarryTaskEvent>(_onCarry);
     on<LetGoEvent>(_onLetGo);

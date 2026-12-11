@@ -187,7 +187,56 @@ void main() {
     expect(names(bloc), ['Final']);
     expect(bloc.state.tasks.single.timerLengthSeconds, 45 * 60);
     expect(bloc.state.tasks.single.notes, 'Step one\nStep two');
-    expect(find.text('Step one\nStep two'), findsOneWidget);
+    expect(find.text('Step one', findRichText: true), findsOneWidget);
+    expect(find.text('Step two', findRichText: true), findsOneWidget);
+  });
+
+  noteTest('details show checklist items to check off, and links', (tester, bloc) async {
+    await writeThrough(tester, find.text('Write your first task'), 'Launch the site');
+    await tester.tap(find.text('Launch the site'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Launch the site'));
+    await tester.pumpAndSettle();
+    final details = find.widgetWithText(TextField, 'Details');
+    await tester.enterText(details, 'Plan in [the doc](https://example.com/plan)');
+    await tester.tap(find.text('Checklist item'));
+    await tester.pump();
+    // The button starts an item on the line; Enter continues the list.
+    await tester.enterText(details, 'Plan in [the doc](https://example.com/plan)\nBuy domain');
+    final controller = tester.widget<TextField>(details).controller!;
+    controller.selection = TextSelection.collapsed(offset: controller.text.length);
+    await tester.tap(find.text('Checklist item'));
+    await tester.pump();
+    expect(controller.text, 'Plan in [the doc](https://example.com/plan)\n- [ ] Buy domain');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await settle(tester);
+
+    expect(find.textContaining('the doc', findRichText: true), findsOneWidget);
+    expect(find.textContaining('https://', findRichText: true), findsNothing);
+    expect(find.text('Buy domain', findRichText: true), findsOneWidget);
+
+    // Checking a step off changes the details, and leaves the task itself open.
+    await tester.tap(find.byKey(const ValueKey('detail-check-1')));
+    await settle(tester);
+    expect(bloc.state.tasks.single.notes,
+        'Plan in [the doc](https://example.com/plan)\n- [x] Buy domain');
+    expect(bloc.state.tasks.single.done, isFalse);
+  });
+
+  noteTest('a task waiting its turn shows its first steps and how many are done',
+      (tester, bloc) async {
+    await writeThrough(tester, find.text('Write your first task'), 'Now');
+    await writeThrough(tester, find.text('Add a task'), 'Goal');
+    bloc.add(EditTaskEvent(
+        id: bloc.state.tasks[1].id,
+        name: 'Goal',
+        timerLengthSeconds: 20 * 60,
+        notes: '- [x] One\n- [ ] Two\n- [ ] Three\n- [ ] Four\n- [ ] Five'));
+    bloc.add(FocusTaskEvent(index: 0));
+    await settle(tester);
+    expect(find.text('Three', findRichText: true), findsOneWidget);
+    expect(find.text('Four', findRichText: true), findsNothing);
+    expect(find.text('+2 more · 1 of 5 steps done'), findsOneWidget);
   });
 
   /// Writes [count] tasks straight through the bloc.
